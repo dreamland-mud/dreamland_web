@@ -153,7 +153,6 @@
         return true;
     }
 
-    // match against every name variant present, so a search works in any language
     /* A magic item's spell list in the reader's language (en | uk | ru).
        searcher.cpp dumps `spells` (EN), `ruspells` (RU) and `spellsUa` (UA,
        already falling back to RU then EN per spell); an older dump without
@@ -167,6 +166,7 @@
         return '';
     }
 
+    // match against every name variant present, so a search works in any language
     function nameHit(item, needle) {
         var keys = ['name', 'nameEn', 'nameUa'];
         for (var i = 0; i < keys.length; i++) {
