@@ -181,6 +181,11 @@
        single run-on line. Each call shape is now its own block. */
     var FMT_WORD = /^(\s*)(Формат:|Format:)[ \t]*/;
     var FMT_CONT = /^ {7}(?! )\S/;
+    /* A class skill list (ClassSkillHelp, defaultprofession.cpp) is one
+       "Level N: a, b, c" row per level with a single newline between rows, so
+       the soft-wrap rule glued all 50 levels into one paragraph. Each row is a
+       block of its own. A raw {C colour code may still sit in front. */
+    var LEVEL_ROW = /^\s*(?:\{[A-Za-z])*\s*(Уровень|Рівень|Level)\s+\d+\s*:/;
 
     function render(raw, opts) {
         opts = opts || {};
@@ -266,6 +271,11 @@
             }
             lastWasFmt = false;
 
+            if (LEVEL_ROW.test(plain)) {
+                flushPara(); flushList();
+                out.push('<p class="hrow">' + lineHtml(line, base) + '</p>');
+                continue;
+            }
             if (/^\s*[*•-]\s+/.test(plain)) {         // bullet: joins the list
                 flushPara();
                 var head = /^(\s*)([*•-])\s+/.exec(plain);

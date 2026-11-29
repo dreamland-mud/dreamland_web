@@ -64,6 +64,25 @@ out = DLMarkup.render(SKILL, { hrefBase: 'help.html' });
 check('skill bullet is a list too', /<ul class="hlist"><li>/.test(out));
 check('call shape keeps its own block', /<p class="hfmt">/.test(out));
 
+// A class skill list as ClassSkillHelp dumps it: header, then one
+// "Level N: ..." row per level, a single newline between rows.
+const row = (word, lvl, ids) => C('fgdx', '\n' + word + ' ') + C('fgbc', String(lvl)) + C('fgdx', ': ') +
+    ids.map(id => "<hh id='" + id + "'>" + C('fgdx', 'skill' + id) + '</hh>').join(C('fgdx', ', '));
+const CLASS_SKILLS = (word) =>
+    "Skills and spells of class " + C('fgbc', 'warrior') + C('fgdx', ':  \n') +
+    row(word, 1, [862, 681]) + row(word, 2, [676]) + row(word, 10, [615]) + C('fgdx', '\n');
+
+for (const word of ['Level', 'Уровень', 'Рівень']) {
+    out = DLMarkup.render(CLASS_SKILLS(word), { hrefBase: 'help.html' });
+    check(word + ': each level row is its own block', (out.match(/<p class="hrow">/g) || []).length === 3);
+    check(word + ': header is not glued to the first row', /^<p>Skills and spells/.test(out) &&
+        out.indexOf('</p>\n<p class="hrow">') > -1);
+    check(word + ': links inside a row survive', /href="help\.html#h615"/.test(out));
+}
+// "level" inside prose is not a row
+out = DLMarkup.render(C('fgdx', 'At level 5: you learn it.\nAnd more.'), {});
+check('prose mentioning a level stays one paragraph', !/hrow/.test(out));
+
 // A javascript: URL in an <hl> must never become an href.
 out = DLMarkup.render('<hl>javascript:alert(1)</hl>', {});
 check('unsafe scheme is not linked', out.indexOf('href="javascript:') === -1);
