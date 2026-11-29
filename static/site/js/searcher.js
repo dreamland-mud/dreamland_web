@@ -45,9 +45,9 @@
         sortedBy:{ en: 'Sorted by', uk: 'Відсортовано за', ru: 'Отсортировано по' },
         sortAsc: { en: 'ascending', uk: 'за зростанням', ru: 'по возрастанию' },
         sortDesc:{ en: 'descending', uk: 'за спаданням', ru: 'по убыванию' },
-        spellHint: { en: 'Type an English spell name, e.g. "cure light", or an item name.',
-                     uk: 'Впиши англійську назву закляття, напр. "cure light", або назву речі.',
-                     ru: 'Впиши английское название заклинания, напр. "cure light", или название вещи.' }
+        spellHint: { en: 'Type a spell name, e.g. "heal", or an item name.',
+                     uk: 'Впиши назву закляття, напр. "лікування", або назву речі.',
+                     ru: 'Впиши название заклинания, напр. "лечение", или название вещи.' }
     };
     // shared column headers
     var C = {
@@ -250,16 +250,11 @@
                 col(C.kind, function (it) { return itypeOf(it.itemtype); }),
                 col(C.slvl, function (it) { return nz(it.spellLevel); }, true),
                 col(C.chg, function (it) { return num(it.charges); }, true),
-                col(C.spells, function (it) {
-                    var ru = /[а-яё]/i.test(currentSearch);
-                    return ru ? (it.ruspells || it.spells) : (it.spells || it.ruspells);
-                }),
+                col(C.spells, function (it) { return S.spellsFor(it, T()); }),
                 col(C.zone, K.zone), col(C.where, K.where)],
             filter: S.FILTERS.magic,
             row: function (it) {
-                // show RU spell list if the query looked Russian; else English
-                var ru = /[а-яё]/i.test(currentSearch);
-                var spells = ru ? (it.ruspells || it.spells) : (it.spells || it.ruspells);
+                var spells = S.spellsFor(it, T());
                 return '<td>' + nameCell(it) + '</td><td class="i-lvl">' + it.level + '</td>' +
                     '<td class="i-dim">' + esc(itypeOf(it.itemtype)) + '</td>' +
                     '<td class="i-lvl">' + (num(it.spellLevel) || '<span class="i-dim">—</span>') + '</td>' +

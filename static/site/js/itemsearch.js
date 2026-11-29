@@ -153,6 +153,19 @@
         return true;
     }
 
+    /* A magic item's spell list in the reader's language (en | uk | ru).
+       searcher.cpp dumps `spells` (EN), `ruspells` (RU) and `spellsUa` (UA,
+       already falling back to RU then EN per spell); an older dump without
+       spellsUa reads the Russian list on the Ukrainian page. */
+    var SPELL_KEYS = { en: ['spells', 'ruspells'], ru: ['ruspells', 'spells'],
+                       uk: ['spellsUa', 'ruspells', 'spells'] };
+    function spellsFor(item, lang) {
+        var keys = SPELL_KEYS[lang] || SPELL_KEYS.en;
+        for (var i = 0; i < keys.length; i++)
+            if (item[keys[i]]) return item[keys[i]];
+        return '';
+    }
+
     // match against every name variant present, so a search works in any language
     function nameHit(item, needle) {
         var keys = ['name', 'nameEn', 'nameUa'];
@@ -202,6 +215,7 @@
                 var s = f.name;
                 var hit = (it.spells && it.spells.toLowerCase().indexOf(s) >= 0) ||
                           (it.ruspells && it.ruspells.toLowerCase().indexOf(s) >= 0) ||
+                          (it.spellsUa && it.spellsUa.toLowerCase().indexOf(s) >= 0) ||
                           nameHit(it, s);
                 if (!hit) return false;
             }
@@ -238,7 +252,7 @@
     return {
         num: num, nz: nz, sign: sign, statText: statText, STATS: STATS, ALIGN: ALIGN, SLOTS: SLOTS, WCLASS: WCLASS,
         ITYPE: ITYPE, KIND: KIND, WSPECIAL: WSPECIAL, PETFLAG: PETFLAG, STATFILT: STATFILT,
-        statValue: statValue, hasStats: hasStats, nameHit: nameHit, isLimited: isLimited, flagKeys: flagKeys,
+        statValue: statValue, hasStats: hasStats, nameHit: nameHit, spellsFor: spellsFor, isLimited: isLimited, flagKeys: flagKeys,
         flagLabels: flagLabels, FILTERS: FILTERS, passesCommon: passesCommon, matches: matches,
     };
 });
