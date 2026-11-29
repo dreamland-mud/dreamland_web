@@ -45,11 +45,21 @@ const OVERRIDES = (() => {
     }
 })();
 
+/* The engine filed race aptitudes (raceaptitude + skill) under races until
+   helpmanager.cpp dropped that fallback row; a binary booted before that fix
+   still ships cat "races" for them. Re-resolve those from labels. Delete once
+   the live dump stops sending it. */
+function staleAptitudeCat(a) {
+    const ls = a.labels || [];
+    return a.cat === 'races' && ls.indexOf('raceaptitude') >= 0 &&
+        ls.indexOf('race') < 0 && ls.indexOf('races') < 0;
+}
+
 /* counts (optional): { dump, override, labels, none } tallied as it goes */
 function categoryOf(a, counts) {
     const c = counts || {};
     const bump = k => { c[k] = (c[k] || 0) + 1; };
-    if (a.cat) { bump('dump'); return a.cat; }
+    if (a.cat && !staleAptitudeCat(a)) { bump('dump'); return a.cat; }
     const o = OVERRIDES[String(a.id)];
     if (o) { bump('override'); return o; }
     const r = CAT.resolve(a.labels || []);
