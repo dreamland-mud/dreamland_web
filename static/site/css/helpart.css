@@ -75,6 +75,10 @@
 /* the continuation shape lines up under the first, where the label was */
 .hart__body p.hfmt--cont { padding-left: 4.4em; }
 
+/* One row per level in a class skill list: tight like a list, not a paragraph. */
+.hart__body p.hrow { margin: 0 0 .3em; }
+.hart__body p.hrow + p:not(.hrow) { margin-top: .85em; }
+
 /* What kind of thing the article is about, next to its name. The titles used to
    spell it out ("Skill 'accuracy'"), which sorted the rail by type and repeated
    the word 800 times. */
