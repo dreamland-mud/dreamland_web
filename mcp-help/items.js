@@ -132,8 +132,7 @@ function line(kind, it, lang) {
         if (hidden) parts.push(UI.hidden[l]);
         else {
             parts.push(UI.slevel[l] + ' ' + it.spellLevel + ', ' + UI.charges[l] + ' ' + it.charges);
-            // spell names exist in English and Russian only
-            const spells = lang === 'en' ? (it.spells || it.ruspells) : (it.ruspells || it.spells);
+            const spells = I.spellsFor(it, l);
             if (spells && spells !== '-') parts.push(spells);
         }
     } else {
