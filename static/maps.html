@@ -68,6 +68,9 @@
                 <button type="button" class="ds-chip" id="viewToggle" aria-pressed="false">
                     <span lang="en">Text view</span><span lang="uk">Текстом</span><span lang="ru">Текстом</span>
                 </button>
+                <button type="button" class="ds-chip" id="worldToggle" aria-pressed="false">
+                    <span lang="en">World map</span><span lang="uk">Карта світу</span><span lang="ru">Карта мира</span>
+                </button>
                 <!-- the old site's hand-drawn ASCII map of the same zone -->
                 <a class="ds-chip asciilink" id="asciiLink" href="#" hidden
                    target="_blank" rel="noopener">ASCII</a>
@@ -81,6 +84,19 @@
                 <span lang="ru">Выбери зону слева.</span>
             </p>
         </div>
+
+        <!-- the painted world map, behind the World map chip; alt is set per language in maps.js -->
+        <figure class="worldmap" id="worldMap" hidden>
+            <a href="img/Thera_0412_2020_4k.jpg" target="_blank" rel="noopener">
+                <img id="worldMapImg" src="img/Thera_0412_2020_2k.jpg" width="1536" height="1119" loading="lazy"
+                     alt="Painted world map of Thera, labels in Russian.">
+            </a>
+            <figcaption>
+                <span lang="en">The world of Thera, painted in April 2020: zones added later are not on it. Click the map for full size. The same in words: <a href="help.html#h224">Atlas of Thera</a>.</span>
+                <span lang="uk">Світ Тери, намальований у квітні 2020 року: зон, доданих пізніше, на ньому немає. Клацни на карту, щоб відкрити її у повному розмірі. Те саме словами: <a href="help.html#h224">Атлас Тери</a>.</span>
+                <span lang="ru">Мир Тэры, нарисованный в апреле 2020 года: зон, добавленных позже, на нем нет. Кликни на карту, чтобы открыть ее в полном размере. То же словами: <a href="help.html#h224">Атлас Тэры</a>.</span>
+            </figcaption>
+        </figure>
 
         <div class="maptext" id="mapText" hidden></div>
 

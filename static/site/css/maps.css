@@ -83,7 +83,7 @@ details.zband > .zone:last-child { margin-bottom: 10px; }
     display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px;
     justify-content: flex-end; margin-bottom: 12px;
 }
-.maptools__ctl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.maptools__ctl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 
 /* floor picker + zoom: clusters of Nirvana map controls (.ds-mapctrl, gold gem;
    the current floor is arcane and pressed in). Text view / ASCII are toggle-chips. */
@@ -129,6 +129,25 @@ a.asciilink[hidden] { display: none; }
 .mapstage .room:focus rect:last-of-type { stroke: var(--arcane); stroke-width: 1.5; }
 
 /* ---------- text view (screen readers, and anyone who prefers prose) ---------- */
+/* The painted world map (World map chip). Sized like the stage it replaces,
+   so the page does not jump; the zone tools that act on the stage step aside. */
+.worldmap {
+    margin: 0; overflow: hidden;
+    background: #121212;
+    border: 1px solid var(--stone-700); border-radius: var(--radius);
+}
+.worldmap a { display: block; }
+.worldmap img {
+    display: block; width: 100%; height: auto;
+    max-height: calc(100vh - 196px - 3.5em); object-fit: contain;
+}
+.worldmap figcaption {
+    padding: 8px 14px 12px; text-align: center;
+    color: var(--text-faint); font-size: .9rem;
+}
+.maptools--world .zoombar, .maptools--world .layers,
+.maptools--world #viewToggle, .maptools--world .asciilink { display: none; }
+
 .maptext {
     background: var(--parchment); color: var(--ink);
     border: 1px solid var(--parch-edge); border-radius: var(--radius);

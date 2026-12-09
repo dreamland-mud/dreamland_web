@@ -72,6 +72,11 @@
         unnamed:  { en: 'unnamed room', ua: 'кімната без назви', ru: 'комната без названия' },
         walk:     { en: 'How to get there', ua: 'Як дістатися', ru: 'Как добраться' },
         searchHint:{ en: 'Search by zone name', ua: 'Пошук за назвою зони', ru: 'Поиск по названию зоны' },
+        worldAlt: {
+            en: 'Painted world map of Thera, labels in Russian. Midgaard is in the middle, the forest of Haon Dor to the west, New Thalos to the east, the Dark Continent across the sea.',
+            ua: 'Намальована карта світу Тери, підписи російською. Мідгаард посередині, ліс Хаон Дор на заході, Новий Талос на сході, Темний Континент за морем.',
+            ru: 'Нарисованная карта мира Тэры, подписи на русском. Мидгаард посередине, лес Хаон Дор на западе, Новый Талос на востоке, Темный Континент за морем.'
+        },
         fullHelp: { en: 'Open in Help',  ua: 'Відкрити в довідці', ru: 'Открыть в справке' },
         loading:  { en: 'Loading…',      ua: 'Вантажимо…', ru: 'Грузим…' }
     };
@@ -89,6 +94,9 @@
     var cardEl = document.getElementById('roomCard');
     var viewBtn = document.getElementById('viewToggle');
     var helpEl = document.getElementById('zoneHelp');
+    var worldEl = document.getElementById('worldMap');
+    var worldBtn = document.getElementById('worldToggle');
+    var worldImg = document.getElementById('worldMapImg');
 
     var INDEX = [];
     var area = null;      // the loaded zone
@@ -727,6 +735,7 @@
     });
 
     function loadZone(file) {
+        if (!worldEl.hidden) showWorld(false);
         stageEl.innerHTML = '<p class="mapstage__hint">' + esc(t('loading')) + '</p>';
         return fetch('data/maps/' + file + '.json')
             .then(function (r) { return r.json(); })
@@ -826,8 +835,24 @@
         if (area) render();
     });
 
-    // the placeholder is an attribute, so the dual-DOM trick can't carry it
-    function paintChrome() { searchEl.setAttribute('placeholder', t('searchHint')); }
+    /* The painted world map takes the stage's place; the zone underneath keeps
+       its pan, zoom and selection for when the chip is pressed again. */
+    function showWorld(on) {
+        worldEl.hidden = !on;
+        worldBtn.setAttribute('aria-pressed', String(on));
+        toolsEl.classList.toggle('maptools--world', on);
+        stageEl.hidden = on || textMode;
+        textEl.hidden = on || !textMode;
+        cardEl.hidden = on || selected === null;
+        if (!on && area) render();
+    }
+    worldBtn.addEventListener('click', function () { showWorld(worldEl.hidden); });
+
+    // placeholder and alt are attributes, so the dual-DOM trick can't carry them
+    function paintChrome() {
+        searchEl.setAttribute('placeholder', t('searchHint'));
+        worldImg.setAttribute('alt', t('worldAlt'));
+    }
 
     // language flip: names, labels and the whole drawing are language-dependent
     document.querySelectorAll('[data-setlang]').forEach(function (b) {
@@ -837,6 +862,7 @@
                 drawZoneList(searchEl.value);
                 if (area) { paintHeader(); drawLayers(); render(); if (selected) selectRoom(selected); }
                 paintZoneHelp();
+                if (!worldEl.hidden) cardEl.hidden = true;
             }, 0);
         });
     });
