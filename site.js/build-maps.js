@@ -46,7 +46,7 @@ if (!hasAscii) console.error('no ASCII map sources at ' + ASCII_SRC + ' -- ASCII
 
 const files = fs.readdirSync(SRC).filter(f => /^area-.*\.json$/.test(f)).sort();
 const index = [];
-let bytesIn = 0, bytesOut = 0, roomTotal = 0;
+let bytesIn = 0, bytesOut = 0, roomTotal = 0, skipped = 0;
 
 for (const f of files) {
     const raw = fs.readFileSync(path.join(SRC, f), 'utf8');
@@ -54,6 +54,11 @@ for (const f of files) {
     const g = JSON.parse(raw);
     const m = g.meta || {};
     const mi = m.i18n || {};
+
+    // The game keeps hidden areas out of `areas`, the searcher and the questor
+    // (bits.conf AREA_HIDDEN); the maps page follows it. Zones built dark, like
+    // the seas, stay off the site until they open.
+    if ((m.flags || []).includes('hidden')) { skipped++; continue; }
 
     const rooms = {};
     for (const [vnum, r] of Object.entries(g.rooms || {})) {
@@ -120,6 +125,6 @@ index.sort((a, b) => (a.levelLow - b.levelLow) || a.name.localeCompare(b.name, '
 fs.writeFileSync(path.join(ROOT, 'data/maps-index.json'), JSON.stringify(index));
 
 const mb = n => (n / 1e6).toFixed(1) + ' MB';
-console.log(`${files.length} zones · ${roomTotal} rooms`);
+console.log(`${index.length} zones (${skipped} hidden skipped) · ${roomTotal} rooms`);
 console.log(`${mb(bytesIn)} -> ${mb(bytesOut)}  (${(100 - bytesOut / bytesIn * 100).toFixed(0)}% smaller)`);
 console.log('index         ' + (fs.statSync(path.join(ROOT, 'data/maps-index.json')).size / 1024).toFixed(0) + ' KB');
