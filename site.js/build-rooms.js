@@ -4,6 +4,8 @@
  * in English, Ukrainian and Russian.
  *
  *   dreamland_areas/*.are.xml  ->  static/data/rooms/index.json  (room count)
+ *                                   static/data/world.json  (areas, rooms, mobs,
+ *                                   objects, quests for the homepage numbers)
  *                                   static/data/rooms/<n>.json  (one room each)
  *
  * One small file per room so the homepage fetches ~2 KB, not the whole pool.
@@ -101,11 +103,20 @@ if (!fs.existsSync(AREAS)) {
 
 const files = fs.readdirSync(AREAS).filter(f => f.endsWith('.are.xml')).sort();
 const mobs = {}, objs = {}, rooms = [];
+// Homepage and about-page counts: every area file, every room, mob, object and
+// area quest, hidden and system areas included (same method as the inventory).
+const world = { areas: 0, rooms: 0, mobs: 0, objects: 0, quests: 0 };
+const kidsOf = (area, tag) => (child(area, tag) || { kids: [] }).kids.length;
 
 for (const f of files) {
-    if (SKIP_AREAS.has(f.replace(/\.are\.xml$/, ''))) continue;
     const area = child(parse(fs.readFileSync(path.join(AREAS, f), 'utf8')), 'area');
     if (!area) continue;
+    world.areas++;
+    world.rooms += kidsOf(area, 'rooms');
+    world.mobs += kidsOf(area, 'mobiles');
+    world.objects += kidsOf(area, 'objects');
+    world.quests += kidsOf(area, 'quests');
+    if (SKIP_AREAS.has(f.replace(/\.are\.xml$/, ''))) continue;
     const ad = child(area, 'areadata');
     const areaFlags = (child(ad, 'flags') || {}).text || '';
     for (const m of (child(area, 'mobiles') || { kids: [] }).kids) mobs[m.attrs.name] = multi(m, 'long_descr');
@@ -116,6 +127,13 @@ for (const f of files) {
     }
     if (BAD_AREA.test(areaFlags)) continue;
     for (const r of (child(area, 'rooms') || { kids: [] }).kids) rooms.push({ f, r });
+}
+
+const WORLD = path.resolve(__dirname, '../static/data/world.json');
+if (world.areas && world.rooms) {
+    fs.mkdirSync(path.dirname(WORLD), { recursive: true });
+    fs.writeFileSync(WORLD, JSON.stringify(world));
+    console.log('world counts ' + JSON.stringify(world) + ' -> ' + path.relative(process.cwd(), WORLD));
 }
 
 // [{ dir: 'north', closed: true }, ...] -- the page has the direction words
