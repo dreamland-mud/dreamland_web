@@ -143,4 +143,9 @@ for (const [from, to, name] of STUBS) {
     fs.renameSync(tmp, out);
     n++;
 }
+/* /ru/maps holds only these stubs: drop the ones whose /maps page is gone. */
+const keep = new Set(ruMaps);
+for (const f of fs.readdirSync(ruMapsDir))
+    if (f.endsWith('.html') && !keep.has(f))
+        fs.unlinkSync(path.join(ruMapsDir, f));
 console.log('stubs: ' + n + ' (' + ruMaps.length + ' of them /ru/maps)');

@@ -144,6 +144,10 @@ areaList.forEach(area => {
             !err || console.log(err)
             fs.writeFileSync(destMapDir + '/' + area.map, str)
         })        
+    } else {
+        // Source removed (a zone that must show no map): drop the page an earlier run wrote.
+        let stale = path.resolve(destMapDir, area.map)
+        if (fs.existsSync(stale)) fs.unlinkSync(stale)
     }
 })
 
