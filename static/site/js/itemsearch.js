@@ -70,11 +70,11 @@
     };
     var WCLASS = {
         exotic:{en:'exotic',uk:'екзотика',ru:'экзотика'}, sword:{en:'sword',uk:'меч',ru:'меч'},
-        dagger:{en:'dagger',uk:'кинджал',ru:'кинжал'}, spear:{en:'spear/staff',uk:'спис/посох',ru:'копье/посох'},
+        dagger:{en:'dagger',uk:'кинджал',ru:'кинжал'}, spear:{en:'spear',uk:'спис',ru:'копье'},
         mace:{en:'mace',uk:'булава',ru:'булава'}, axe:{en:'axe',uk:'сокира',ru:'топор'},
         flail:{en:'flail',uk:'ціп',ru:'цеп'}, whip:{en:'whip',uk:'батіг',ru:'кнут'},
         polearm:{en:'polearm',uk:'алебарда',ru:'алебарда'}, bow:{en:'bow',uk:'лук',ru:'лук'},
-        arrow:{en:'arrow',uk:'стріла',ru:'стрела'}, lance:{en:'lance',uk:'піка',ru:'пика'},
+        arrow:{en:'arrow',uk:'стріла',ru:'стрела'}, staff:{en:'staff',uk:'посох',ru:'посох'},
         stone:{en:'stone',uk:'камінь',ru:'камень'}
     };
     var ITYPE = {
