@@ -55,6 +55,7 @@
         kind: { en: 'Kind', uk: 'Тип', ru: 'Тип' }, slot: { en: 'Slot', uk: 'Куди', ru: 'Куда' },
         bonus:{ en: 'Bonuses', uk: 'Бонуси', ru: 'Бонусы' }, align:{ en: 'Align', uk: 'Натура', ru: 'Натура' },
         zone: { en: 'Zone', uk: 'Зона', ru: 'Зона' }, where:{ en: 'Found on', uk: 'Де', ru: 'Где' },
+        wtype:{ en: 'Type', uk: 'Тип', ru: 'Тип' }, hits:{ en: 'Strikes with', uk: 'Бʼє', ru: 'Бьет' },
         dice: { en: 'Damage', uk: 'Урон', ru: 'Урон' }, effects:{ en: 'Effects', uk: 'Ефекти', ru: 'Эффекты' },
         slvl: { en: 'Spell lv', uk: 'Ур.закл', ru: 'Ур.закл' }, chg:{ en: 'Charges', uk: 'Заряди', ru: 'Заряды' },
         spells:{ en: 'Spells', uk: 'Закляття', ru: 'Заклинания' }, aff:{ en: 'Affects', uk: 'Аффекти', ru: 'Аффекты' },
@@ -155,6 +156,11 @@
         align: alignKey
     };
 
+    // the weapon's type, or its class for a weapon without one and for an older dump
+    function weaponKind(it) {
+        return S.weaponType(it, T()) || (WCLASS[it.wclass] ? tr(WCLASS[it.wclass]) : (it.wclass || ''));
+    }
+
     var STATFILT = S.STATFILT;
     var STATBYKEY = {};
     STATFILT.forEach(function (s) { STATBYKEY[s.k] = s; });
@@ -219,6 +225,8 @@
             controls: ['level', 'name', 'wclass', 'stats', 'align', 'limited'],
             statKeys: ['str','int','wis','dex','con','hr','dr','hp','mana','saves'],
             columns: [col(C.name, K.name), col(C.lvl, K.level, true),
+                col(C.wtype, weaponKind),
+                col(C.hits, function (it) { return S.hitsText(it, T()); }),
                 // average damage when the dump has it, else the dice product
                 col(C.dice, function (it) {
                     var a = parseFloat(it.ave);
@@ -235,7 +243,10 @@
                 var dice = (d1 && d2) ? (d1 + 'd' + d2 + (it.ave && it.ave !== '-' ? ' <span class="i-dim">(~' + esc(it.ave) + ')</span>' : ''))
                     : '<span class="i-dim">—</span>';
                 var eff = flagChips(flags(it.special, WSPECIAL));
+                var hits = S.hitsText(it, T());
                 return '<td>' + nameCell(it) + '</td><td class="i-lvl">' + it.level + '</td>' +
+                    '<td class="i-dim">' + esc(weaponKind(it)) + '</td>' +
+                    '<td class="i-bonus">' + (hits ? esc(hits) : '<span class="i-dim">—</span>') + '</td>' +
                     '<td class="i-bonus">' + dice + '</td><td class="i-bonus">' + eff + '</td>' +
                     statCells(this, it) + '<td class="i-bonus">' + bonusCell(it) + '</td>' +
                     '<td class="i-align">' + alignCell(it.align) + '</td>' +

@@ -25,6 +25,7 @@ const UI = {
     nobonus: { en: 'no bonuses',     uk: 'без бонусів',      ru: 'без бонусов' },
     hidden:  { en: 'stats unknown (cannot be identified)', uk: 'стати невідомі (не розпізнається)',
                ru: 'характеристики неизвестны (не опознается)' },
+    hits:    { en: 'strikes with',   uk: 'бʼє',               ru: 'бьет' },
     on:      { en: 'found on',       uk: 'де',               ru: 'где' },
     slevel:  { en: 'spell level',    uk: 'рівень закляття',  ru: 'уровень заклинания' },
     charges: { en: 'charges',        uk: 'заряди',           ru: 'заряды' },
@@ -117,11 +118,15 @@ function line(kind, it, lang) {
         parts.push(hidden ? UI.hidden[l] : bonuses(it, l));
     } else if (kind === 'weapon') {
         const w = I.WCLASS[it.wclass];
-        parts.push(w ? w[l] : it.wclass);
+        const wc = w ? w[l] : it.wclass;
+        const wt = I.weaponType(it, l);
+        parts.push(wt && wt !== wc ? wc + ', ' + wt : wc);
         if (hidden) parts.push(UI.hidden[l]);
         else {
             const d1 = I.num(it.d1), d2 = I.num(it.d2);
             if (d1 && d2) parts.push(d1 + 'd' + d2 + (I.num(it.ave) !== null ? ' (~' + it.ave + ')' : ''));
+            const hits = I.hitsText(it, l);
+            if (hits) parts.push(UI.hits[l] + ': ' + hits);
             const eff = I.flagLabels(it.special, I.WSPECIAL, l);
             if (eff.length) parts.push(eff.join(', '));
             parts.push(bonuses(it, l));
