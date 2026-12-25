@@ -70,11 +70,11 @@
     };
     var WCLASS = {
         exotic:{en:'exotic',uk:'екзотика',ru:'экзотика'}, sword:{en:'sword',uk:'меч',ru:'меч'},
-        dagger:{en:'dagger',uk:'кинджал',ru:'кинжал'}, spear:{en:'spear/staff',uk:'спис/посох',ru:'копье/посох'},
+        dagger:{en:'dagger',uk:'кинджал',ru:'кинжал'}, spear:{en:'spear',uk:'спис',ru:'копье'},
         mace:{en:'mace',uk:'булава',ru:'булава'}, axe:{en:'axe',uk:'сокира',ru:'топор'},
         flail:{en:'flail',uk:'ціп',ru:'цеп'}, whip:{en:'whip',uk:'батіг',ru:'кнут'},
         polearm:{en:'polearm',uk:'алебарда',ru:'алебарда'}, bow:{en:'bow',uk:'лук',ru:'лук'},
-        arrow:{en:'arrow',uk:'стріла',ru:'стрела'}, lance:{en:'lance',uk:'піка',ru:'пика'},
+        arrow:{en:'arrow',uk:'стріла',ru:'стрела'}, staff:{en:'staff',uk:'посох',ru:'посох'},
         stone:{en:'stone',uk:'камінь',ru:'камень'}
     };
     var ITYPE = {
@@ -166,6 +166,26 @@
         return '';
     }
 
+    /* What a weapon strikes with, in words: "slash, pierce at 90% skill". The
+       dump lists the hits in the order weapon skill opens them; `at` is that
+       skill percent, 0 for the weapon's own hit. '' for a weapon that cannot be
+       identified ('-') and for an older dump without the field. */
+    var HIT_AT = { en: ' at %d% skill', uk: ' при %d% володіння', ru: ' при %d% владения' };
+    var HIT_NAME = { en: 'nameEn', uk: 'nameUa', ru: 'name' };
+    function hitsText(it, lang) {
+        if (!Array.isArray(it.hits)) return '';
+        return it.hits.map(function (h) {
+            var word = h[HIT_NAME[lang]] || h.name || h.dam;
+            return num(h.at) ? word + HIT_AT[lang].replace('%d', num(h.at)) : word;
+        }).join(', ');
+    }
+    // the weapon's type (rapier, halberd) in the given language, '' when the dump has none
+    var WTYPE_KEY = { en: 'wtypeEn', uk: 'wtypeUa', ru: 'wtype' };
+    function weaponType(it, lang) {
+        var v = it[WTYPE_KEY[lang]] || it.wtype;
+        return v && v !== '-' ? v : '';
+    }
+
     // match against every name variant present, so a search works in any language
     function nameHit(item, needle) {
         var keys = ['name', 'nameEn', 'nameUa'];
@@ -252,7 +272,8 @@
     return {
         num: num, nz: nz, sign: sign, statText: statText, STATS: STATS, ALIGN: ALIGN, SLOTS: SLOTS, WCLASS: WCLASS,
         ITYPE: ITYPE, KIND: KIND, WSPECIAL: WSPECIAL, PETFLAG: PETFLAG, STATFILT: STATFILT,
-        statValue: statValue, hasStats: hasStats, nameHit: nameHit, spellsFor: spellsFor, isLimited: isLimited, flagKeys: flagKeys,
+        statValue: statValue, hasStats: hasStats, nameHit: nameHit, spellsFor: spellsFor,
+        hitsText: hitsText, weaponType: weaponType, isLimited: isLimited, flagKeys: flagKeys,
         flagLabels: flagLabels, FILTERS: FILTERS, passesCommon: passesCommon, matches: matches,
     };
 });
